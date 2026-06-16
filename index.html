@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LyricLingo - 洋楽で学ぶ英語タイピング</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans JP', 'Fredoka', sans-serif;
+    }
+    .neon-pulse {
+      animation: neonSign 2s infinite alternate;
+    }
+    @keyframes neonSign {
+      0% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.4), 0 0 10px rgba(236, 72, 153, 0.2); }
+      100% { box-shadow: 0 0 15px rgba(168, 85, 247, 0.7), 0 0 25px rgba(236, 72, 153, 0.4); }
+    }
+    .visualizer-bar {
+      transition: height 0.1s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+
+  <!-- -->
+  <!-- ================= HEADER ================= -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+          <i data-lucide="headphones" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent tracking-wide">LyricLingo</h1>
+          <p class="text-[10px] text-emerald-400 font-bold tracking-wider uppercase flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Safe Audio Mode
+          </p>
+        </div>
+      </div>
+      
+      <!-- User HUD status -->
+      <div id="header-user-status" class="hidden flex items-center gap-3">
+        <div class="text-right">
+          <p class="text-[10px] text-slate-500 font-bold uppercase">英語レベル</p>
+          <span id="user-level-badge" class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">未設定</span>
+        </div>
+        <div class="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center cursor-pointer hover:border-purple-500 transition duration-200" onclick="showProfile()">
+          <i data-lucide="user" class="w-5 h-5 text-purple-400"></i>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- -->
+  <!-- ================= MAIN CONTAINER ================= -->
+  <main class="flex-grow max-w-4xl w-full mx-auto p-4 flex flex-col justify-center">
+
+    <!-- 1. SCREEN: SETUP & SELF-ASSESSMENT -->
+    <section id="screen-setup" class="space-y-8 py-8 max-w-xl mx-auto w-full animate-fadeIn">
+      <div class="text-center space-y-3">
+        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-purple-500/10 text-purple-300 border border-purple-500/20">学校・塾・制限環境 100%対応</span>
+        <h2 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">洋楽を聴きながら、英語がぐんぐん好きになる！</h2>
+        <p class="text-slate-400 text-sm">YouTubeを使わない専用音声システムなので、どんなPC・タブレットでも快適に音が聞こえます。まずはあなたの「今の英語の自信」を教えてね！</p>
+      </div>
+
+      <div class="bg-slate-900/60 p-6 rounded-2xl border border-slate-800/80 space-y-4">
+        <h3 class="text-base font-bold text-slate-200 flex items-center gap-1.5">
+          <i data-lucide="compass" class="text-purple-400 w-5 h-5"></i> 英語のレベル感を選択
+        </h3>
+        <div class="grid gap-3">
+          <button onclick="selectInitialLevel('初級')" class="group flex items-center justify-between p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/80 hover:border-purple-500/60 transition duration-200 text-left">
+            <div>
+              <p class="font-bold text-purple-300">初級（中学英語・英検3級レベル）</p>
+              <p class="text-xs text-slate-400 mt-0.5">聞き取りやすい、ゆっくりでおだやかな曲から始めたい！</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500 group-hover:text-purple-400 transition"></i>
+          </button>
+          
+          <button onclick="selectInitialLevel('中級')" class="group flex items-center justify-between p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/80 hover:border-pink-500/60 transition duration-200 text-left">
+            <div>
+              <p class="font-bold text-pink-300">中級（高校英語・英検準2級レベル）</p>
+              <p class="text-xs text-slate-400 mt-0.5">ノリが良く標準的なテンポのポップスで勝負してみたい！</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500 group-hover:text-pink-400 transition"></i>
+          </button>
+
+          <button onclick="selectInitialLevel('上級')" class="group flex items-center justify-between p-4 rounded-xl bg-slate-800/40 hover:bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 transition duration-200 text-left">
+            <div>
+              <p class="font-bold text-blue-300">上級（大学受験・英検2級以上レベル）</p>
+              <p class="text-xs text-slate-400 mt-0.5">ネイティブの素早いフレーズや、ノリの良いリズムに挑戦！</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-500 group-hover:text-blue-400 transition"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick test promotion -->
+      <div id="diagnostic-test-card" class="hidden bg-purple-950/20 p-6 rounded-2xl border border-purple-900/30 text-center space-y-4 animate-fadeIn">
+        <p class="text-sm text-slate-300 font-medium">初期レベルが設定されました！さらに「ワンクリック実力診断」で正確な英語耳をチェックしてみる？</p>
+        <div class="flex gap-3">
+          <button onclick="skipDiagnostic()" class="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-slate-400 font-bold rounded-xl text-xs border border-slate-800 transition">テストせず進む</button>
+          <button onclick="startDiagnosticTest()" class="flex-[2] py-3 bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-500 hover:to-pink-400 text-white font-bold rounded-xl text-xs shadow-md transition">
+            3秒実力テストを始める！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 2. SCREEN: DIAGNOSTIC TESTING -->
+    <section id="screen-diagnostic" class="hidden max-w-xl mx-auto w-full space-y-6 py-6">
+      <div class="text-center space-y-1">
+        <span class="px-2.5 py-0.5 text-xs font-bold rounded bg-purple-500/20 text-purple-300">初期リスニング診断</span>
+        <h3 class="text-2xl font-bold">音が流れるか確認しましょう</h3>
+        <p class="text-xs text-slate-400">再生ボタンを押すと、診断用の短いお試しフレーズ（約4秒）が流れます。</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-6 shadow-xl">
+        
+        <!-- Live simulated visualizer -->
+        <div class="w-full p-6 bg-slate-950 rounded-xl border border-slate-800/80 flex flex-col items-center justify-center gap-4 relative overflow-hidden neon-pulse">
+          <div class="flex items-end gap-2.5 h-14">
+            <div id="diag-bar-1" class="w-1.5 h-6 bg-purple-500 rounded visualizer-bar"></div>
+            <div id="diag-bar-2" class="w-1.5 h-10 bg-pink-500 rounded visualizer-bar"></div>
+            <div id="diag-bar-3" class="w-1.5 h-14 bg-purple-400 rounded visualizer-bar"></div>
+            <div id="diag-bar-4" class="w-1.5 h-8 bg-pink-400 rounded visualizer-bar"></div>
+            <div id="diag-bar-5" class="w-1.5 h-11 bg-blue-500 rounded visualizer-bar"></div>
+          </div>
+          <div class="text-center">
+            <p class="text-sm font-bold text-slate-200">🎶 Diagnostic Track: "Summer Breeze"</p>
+            <p id="audio-status-text" class="text-[10px] text-purple-400 font-bold tracking-widest mt-1">Ready (クリックして再生)</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          <button id="btn-play-diag" onclick="playDiagnosticAudio()" class="px-6 py-3.5 w-full bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-purple-500/20">
+            <i data-lucide="play" class="w-4 h-4"></i> 音声を再生する（約4秒）
+          </button>
+          <button onclick="revealDiagnosticHint()" class="text-xs text-slate-500 hover:text-slate-300 flex items-center gap-1 transition">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> 答えの日本語訳ヒントを見る
+          </button>
+          <p id="diagnostic-hint-box" class="hidden text-xs text-slate-400 italic bg-slate-950 p-2.5 rounded border border-slate-800 w-full text-left">
+            「僕は毎日、太陽の光が<b>[ 輝く ]</b>のを感じていたいんだ。」
+          </p>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">聴き取れた単語を入力欄 [  ] にタイピング：</p>
+          <div class="text-base md:text-lg font-medium text-slate-100 flex flex-wrap items-center gap-2 bg-slate-950 p-4 rounded-xl border border-slate-800">
+            <span>I want to feel the sun</span>
+            <input type="text" id="diagnostic-input" autocomplete="off" placeholder="入力する" class="px-2 py-1 w-24 bg-purple-950/40 border-2 border-purple-500/40 focus:border-purple-400 rounded-lg text-purple-200 text-center text-sm font-bold focus:outline-none placeholder:text-slate-600 transition">
+            <span>every single day.</span>
+          </div>
+        </div>
+
+        <button onclick="submitDiagnosticAnswer()" class="w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-500 hover:from-purple-500 hover:to-pink-400 text-white font-bold rounded-xl text-sm transition">
+          答えを送信して判定
+        </button>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 3. SCREEN: HOME & SONG DIRECTORY -->
+    <section id="screen-home" class="hidden space-y-6 py-6 animate-fadeIn">
+      <div class="bg-gradient-to-r from-purple-900/40 to-pink-900/20 p-6 rounded-2xl border border-purple-800/20 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h3 class="text-xl font-bold text-white">Safe Audio モードへようこそ！</h3>
+          <p class="text-slate-400 text-xs mt-1">動画フィルタリングを気にせず、学校や塾でも100%確実に洋楽タイピングが楽しめます。</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="filterByLevel('all')" class="level-tab-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition border border-slate-700">全レベル</button>
+          <button onclick="filterByLevel('初級')" class="level-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold transition border border-slate-800">初級のみ</button>
+          <button onclick="filterByLevel('中級')" class="level-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold transition border border-slate-800">中級のみ</button>
+          <button onclick="filterByLevel('上級')" class="level-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold transition border border-slate-800">上級のみ</button>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">ジャンルで絞り込む</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterByGenre('all')" class="genre-tag-btn px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium hover:border-purple-500 transition text-purple-400">すべて</button>
+          <button onclick="filterByGenre('Pop')" class="genre-tag-btn px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium hover:border-purple-500 transition">🎤 定番ポップス</button>
+          <button onclick="filterByGenre('Disney')" class="genre-tag-btn px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium hover:border-purple-500 transition">✨ ディズニー映画</button>
+          <button onclick="filterByGenre('TikTok')" class="genre-tag-btn px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium hover:border-purple-500 transition">🎵 TikTokトレンド</button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <h4 class="text-sm font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+          <i data-lucide="disc" class="w-4 h-4 text-purple-400 animate-spin"></i> 楽曲ライブラリ一覧
+        </h4>
+        <div id="songs-list" class="grid sm:grid-cols-2 gap-4">
+          <!-- Dynamically injected via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 4. MODAL: PLAN X (難易度自動バイパス＆おすすめ提案) -->
+    <div id="modal-plan-x" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-800 max-w-lg w-full rounded-3xl p-6 space-y-6 shadow-2xl relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-32 h-32 bg-purple-500/10 rounded-full blur-2xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl"></div>
+        
+        <div class="flex items-center gap-3 text-amber-400">
+          <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <i data-lucide="zap" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h4 class="text-lg font-extrabold text-slate-100">少しテンポが早いかも？</h4>
+            <p class="text-xs text-slate-400 mt-0.5">選んだ曲は、あなたの設定レベルより難しい可能性があります！</p>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-950 rounded-2xl border border-slate-800 space-y-3">
+          <p class="text-xs text-slate-400">でも大丈夫！代わりに、同じジャンルや同じアーティストで「もっと聞き取りやすい曲」に挑戦してみませんか？</p>
+          
+          <div class="grid gap-2.5 pt-2">
+            <!-- Alternative 1: Same Artist, Easier -->
+            <div id="alt-artist-option" class="p-3 bg-purple-950/30 border border-purple-500/20 rounded-xl flex justify-between items-center cursor-pointer hover:bg-purple-950/50 transition">
+              <div>
+                <span class="px-2 py-0.5 text-[9px] font-bold rounded bg-purple-500/20 text-purple-300">アーティストでおすすめ</span>
+                <p id="alt-artist-title" class="font-bold text-slate-200 text-sm mt-1"></p>
+                <p id="alt-artist-name" class="text-xs text-slate-400"></p>
+              </div>
+              <button onclick="acceptPlanX('artist')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition">これにする</button>
+            </div>
+
+            <!-- Alternative 2: Same Genre, Easier -->
+            <div id="alt-genre-option" class="p-3 bg-pink-950/30 border border-pink-500/20 rounded-xl flex justify-between items-center cursor-pointer hover:bg-pink-950/50 transition">
+              <div>
+                <span class="px-2 py-0.5 text-[9px] font-bold rounded bg-pink-500/20 text-pink-300">同じジャンルでおすすめ</span>
+                <p id="alt-genre-title" class="font-bold text-slate-200 text-sm mt-1"></p>
+                <p id="alt-genre-name" class="text-xs text-slate-400"></p>
+              </div>
+              <button onclick="acceptPlanX('genre')" class="px-3 py-1.5 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-xs font-bold transition">これにする</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-force-play" class="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 font-bold rounded-xl text-xs transition border border-slate-700 text-center">
+            いや、最初の曲に挑戦する！
+          </button>
+          <button onclick="closePlanXModal()" class="flex-1 py-3 bg-slate-950 hover:bg-slate-900 text-slate-400 font-bold rounded-xl text-xs transition border border-slate-800">
+            戻る
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- -->
+    <!-- 5. SCREEN: GAME MODE SELECT -->
+    <section id="screen-mode-select" class="hidden max-w-xl mx-auto w-full space-y-6 py-6 animate-fadeIn">
+      <div class="flex items-center gap-2 text-slate-400 cursor-pointer hover:text-slate-200 transition" onclick="goHome()">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+        <span class="text-xs font-semibold">曲一覧に戻る</span>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6">
+        <div class="text-center space-y-2">
+          <h3 id="mode-select-title" class="text-2xl font-bold">曲のタイトル</h3>
+          <p id="mode-select-artist" class="text-sm text-slate-400">アーティスト名</p>
+        </div>
+
+        <div class="grid gap-4">
+          <!-- Option A: Chorus Only -->
+          <button onclick="startGame('chorus')" class="group p-5 rounded-2xl bg-gradient-to-br from-purple-950/40 to-slate-900 hover:to-purple-900/10 border border-purple-800/20 hover:border-purple-500 transition duration-200 text-left flex items-start gap-4">
+            <div class="p-3 rounded-xl bg-purple-500/10 text-purple-400 group-hover:scale-110 transition duration-200">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-extrabold text-purple-300 text-sm">サビだけサクッとモード</h4>
+              <p class="text-[11px] text-slate-400 leading-relaxed">聞き取りやすい一番盛り上がるサビをピンポイントで練習。通学中やちょっとした空き時間におすすめ！</p>
+            </div>
+          </button>
+
+          <!-- Option B: Full Mode -->
+          <button onclick="startGame('full')" class="group p-5 rounded-2xl bg-gradient-to-br from-pink-950/40 to-slate-900 hover:to-pink-900/10 border border-pink-800/20 hover:border-pink-500 transition duration-200 text-left flex items-start gap-4">
+            <div class="p-3 rounded-xl bg-pink-500/10 text-pink-400 group-hover:scale-110 transition duration-200">
+              <i data-lucide="layers" class="w-6 h-6"></i>
+            </div>
+            <div class="space-y-1">
+              <h4 class="font-extrabold text-pink-300 text-sm">全編ガッツリモード</h4>
+              <p class="text-[11px] text-slate-400 leading-relaxed">イントロからアウトロまで、重要フレーズをすべて詰め込んだ本格的なディクテーション。洋楽をじっくりマスター！</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 6. SCREEN: MAIN PLAY / GAMEPLAY -->
+    <section id="screen-play" class="hidden space-y-4 py-6 max-w-xl mx-auto w-full animate-fadeIn">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1 transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 曲一覧へ戻る
+        </button>
+        <span id="quiz-progress" class="text-xs font-bold text-slate-400 bg-slate-900 px-2.5 py-1 rounded-full border border-slate-800">1 / 5 フレーズ</span>
+      </div>
+
+      <!-- Play visualizer & Audio panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center space-y-4 shadow-xl">
+        <div class="flex items-end justify-center gap-1.5 h-10 w-full max-w-xs mx-auto">
+          <div id="play-bar-1" class="w-1.5 h-5 bg-purple-500 rounded visualizer-bar"></div>
+          <div id="play-bar-2" class="w-1.5 h-8 bg-pink-500 rounded visualizer-bar"></div>
+          <div id="play-bar-3" class="w-1.5 h-10 bg-purple-400 rounded visualizer-bar"></div>
+          <div id="play-bar-4" class="w-1.5 h-7 bg-pink-400 rounded visualizer-bar"></div>
+          <div id="play-bar-5" class="w-1.5 h-4 bg-blue-500 rounded visualizer-bar"></div>
+        </div>
+        
+        <div>
+          <h3 id="play-song-title" class="font-extrabold text-lg text-white">Song Title</h3>
+          <p id="play-song-artist" class="text-xs text-slate-400 mt-0.5">Artist</p>
+        </div>
+
+        <div class="flex gap-2 justify-center">
+          <button id="btn-replay-segment" onclick="playCurrentSegment()" class="flex-1 py-3 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 animate-spin"></i> フレーズをもう一度聴く
+          </button>
+          <span id="speed-badge" class="px-3 bg-slate-950 border border-slate-800 rounded-xl text-[11px] font-bold flex items-center justify-center text-purple-400">1.0x倍速</span>
+        </div>
+      </div>
+
+      <!-- Typing card with adaptive scoring and hint penalties -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4 shadow-xl">
+        <div class="flex justify-between items-center text-xs text-slate-400">
+          <span class="flex items-center gap-1"><i data-lucide="headphones" class="w-3.5 h-3.5 text-slate-500"></i> 聞こえた英語を入力：</span>
+          <span id="score-counter" class="font-bold text-pink-400 bg-pink-950/20 px-2.5 py-1 rounded-full border border-pink-900/20">現在の点数: 0点</span>
+        </div>
+
+        <div class="text-base md:text-lg bg-slate-950 p-4 rounded-xl border border-slate-850 flex flex-wrap items-center gap-x-2 gap-y-3 font-medium leading-relaxed">
+          <span id="lyrics-pre" class="text-slate-400">lyrics pre</span>
+          <input type="text" id="typing-input" autocomplete="off" placeholder="タイピング" class="px-2.5 py-0.5 w-28 bg-purple-950/40 border-2 border-purple-500/50 rounded-lg text-purple-200 text-center font-bold text-sm focus:outline-none focus:border-purple-400 transition placeholder:text-slate-600">
+          <span id="lyrics-post" class="text-slate-400">lyrics post</span>
+        </div>
+
+        <!-- Lifeline hints -->
+        <div class="space-y-2">
+          <p class="text-[10px] font-bold text-slate-500 tracking-wider uppercase">困ったときのお助けヒント（使うと少し減点されるよ）</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="btn-hint-letter" onclick="useHint('letter')" class="p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1">
+              <i data-lucide="help-circle" class="w-4 h-4 text-purple-400"></i>
+              <span class="text-[10px] font-bold text-slate-300">頭文字</span>
+              <span class="text-[8px] text-amber-500/80 font-bold">-5点</span>
+            </button>
+            <button id="btn-hint-translation" onclick="useHint('translation')" class="p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1">
+              <i data-lucide="languages" class="w-4 h-4 text-pink-400"></i>
+              <span class="text-[10px] font-bold text-slate-300">日本語訳</span>
+              <span class="text-[8px] text-amber-500/80 font-bold">-10点</span>
+            </button>
+            <button id="btn-hint-speed" onclick="useHint('speed')" class="p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1">
+              <i data-lucide="gauge" class="w-4 h-4 text-blue-400"></i>
+              <span class="text-[10px] font-bold text-slate-300">0.75倍速</span>
+              <span class="text-[8px] text-amber-500/80 font-bold">-5点</span>
+            </button>
+          </div>
+          <!-- Dynamic hint display drawer -->
+          <div id="expanded-hint-drawer" class="hidden p-3 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-300 leading-relaxed animate-fadeIn">
+            <!-- Content injected dynamic -->
+          </div>
+        </div>
+
+        <button id="btn-submit-answer" onclick="evaluateAnswer()" class="w-full py-3.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold rounded-xl text-sm transition">
+          判定する！
+        </button>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 7. SCREEN: RESULT & GRAMMAR REVIEW -->
+    <section id="screen-result" class="hidden max-w-xl mx-auto w-full space-y-6 py-6 animate-fadeIn">
+      <div class="bg-slate-900 border border-slate-800 p-8 rounded-3xl text-center space-y-4 shadow-xl relative overflow-hidden">
+        <div class="absolute -right-10 -top-10 w-32 h-32 bg-pink-500/10 rounded-full blur-2xl"></div>
+        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-pink-500/15 text-pink-300 border border-pink-500/20">Lesson Cleared!</span>
+        <h3 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400">レッスンクリア！</h3>
+        
+        <div>
+          <p class="text-xs text-slate-500">あなたの獲得スコア</p>
+          <p id="final-score-text" class="text-5xl font-black text-white mt-1">100点</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+          <div class="p-2 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+            <span class="text-slate-500">正解フレーズ</span>
+            <span id="result-success-count" class="block font-bold text-slate-200 mt-0.5">2 / 2</span>
+          </div>
+          <div class="p-2 bg-slate-950 rounded-xl border border-slate-800 text-xs">
+            <span class="text-slate-500">使用ヒント</span>
+            <span id="result-hints-count" class="block font-bold text-slate-200 mt-0.5">0回</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grammar explanations card per phrase -->
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-xl">
+        <div class="flex items-center gap-1.5 border-b border-slate-800 pb-3">
+          <i data-lucide="book-open" class="text-purple-400 w-5 h-5"></i>
+          <h4 class="font-bold text-slate-200 text-sm">今回の重要フレーズ＆文法解説おさらい</h4>
+        </div>
+        <div id="grammar-cards-container" class="space-y-4">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="goHome()" class="flex-1 py-3.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-sm transition text-center border border-slate-700">
+          ホームへ戻る
+        </button>
+        <button id="btn-replay-same" class="flex-[2] py-3.5 bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold rounded-xl text-sm transition shadow-md">
+          もう一度このモードで遊ぶ
+        </button>
+      </div>
+    </section>
+
+    <!-- -->
+    <!-- 8. SCREEN: MY PROFILE & SCORE LOGS -->
+    <section id="screen-profile" class="hidden max-w-md mx-auto w-full space-y-6 py-6 animate-fadeIn">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-6 shadow-xl">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center shadow-md">
+            <i data-lucide="user" class="w-7 h-7 text-white"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold">マイページ（成績表）</h3>
+            <p class="text-xs text-slate-400">現在のおすすめレベル：<span id="profile-level" class="font-bold text-purple-400">初級</span></p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">最近のプレイ記録（過去最大5件）</p>
+          <div id="score-log-container" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+            <!-- Score logs injected here -->
+          </div>
+        </div>
+
+        <div class="flex gap-2 border-t border-slate-800 pt-4">
+          <button onclick="resetApp()" class="px-4 py-2 bg-rose-950/20 hover:bg-rose-950/40 border border-rose-900/30 text-rose-300 text-xs font-bold rounded-lg transition">データ初期化</button>
+          <button onclick="goHome()" class="flex-grow px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-lg transition text-center">閉じる</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MASTER AUDIO CONTAINER ================= -->
+  <audio id="master-audio-engine" preload="auto" crossorigin="anonymous"></audio>
+
+  <!-- ================= JAVASCRIPT APP ARCHITECTURE ================= -->
+  <script>
+    /* */
+    // ================= SONGS DATABASE =================
+    // 絶対にブロックされないパブリックソース（Soundhelix）から安定取得する100%安全オーディオデータベース
+    const SONGS_DB = [
+      {
+        id: "safe-track-1",
+        title: "Summer Breeze (Clear Acoustic)",
+        artist: "Lingo Studio Band",
+        difficulty: "初級",
+        genre: "Pop",
+        bpm: 110,
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+        alternativeSongs: {
+          artistAltId: "safe-track-2", // Same vibe alternative
+          genreAltId: "safe-track-1"
+        },
+        quizzes: [
+          {
+            startTime: 12,
+            endTime: 16.5,
+            lyricsPre: "I want to feel the sun",
+            answer: "shine",
+            lyricsPost: "every single day.",
+            translation: "毎日、太陽の光が「輝く(shine)」のを感じていたいんだ。",
+            grammarNote: "【want to + 動詞の原形】「〜したい」という代表的な重要表現。ここではfeel（感じる）という知覚動詞が続き、「feel + A + 原形動詞（Aが〜するのを感じる）」という高校初級文法に繋がっています。",
+            isChorus: true
+          },
+          {
+            startTime: 20,
+            endTime: 24.5,
+            lyricsPre: "Walking down the street with my",
+            answer: "friends",
+            lyricsPost: "and laughing out loud.",
+            translation: "「友達(friends)」と一緒に道を歩きながら、大声で笑い合っている。",
+            grammarNote: "【現在分詞の並列・分詞構文】WalkingとLaughingという「-ing（現在分詞）」が並んでいます。「〜しながら」という主体の動作を同時に記述する表現で、会話の中で非常によく登場します。",
+            isChorus: false
+          }
+        ]
+      },
+      {
+        id: "safe-track-2",
+        title: "Midnight Coffee (Lo-Fi R&B)",
+        artist: "Chill English Beats",
+        difficulty: "中級",
+        genre: "Disney", // disney vibe
+        bpm: 85,
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+        alternativeSongs: {
+          artistAltId: "safe-track-1",
+          genreAltId: "safe-track-2"
+        },
+        quizzes: [
+          {
+            startTime: 5,
+            endTime: 9.8,
+            lyricsPre: "It is getting late but I cannot",
+            answer: "sleep",
+            lyricsPost: "without hearing your voice.",
+            translation: "夜も更けてきたけれど、君の声を聞くことなしには「眠る(sleep)」ことができない。",
+            grammarNote: "【without + 動詞-ing】「〜することなしに」という前置詞の重要表現。hearingは動名詞です。cannot sleep（眠ることができない）と組み合わせることで強い依存や愛情を表現します。",
+            isChorus: true
+          },
+          {
+            startTime: 14,
+            endTime: 18.5,
+            lyricsPre: "Every little thing you said is still",
+            answer: "spinning",
+            lyricsPost: "around inside my head.",
+            translation: "君が言った些細なことすべてが、今も頭の中で「ぐるぐる回って(spinning)」いるんだ。",
+            grammarNote: "【過去分詞・関係代名詞の省略】Every little thing [that] you said のように、thingとyouの間に目的格の関係代名詞が省略されています。学校の定期テストでも必ず出るポイントです！",
+            isChorus: false
+          }
+        ]
+      },
+      {
+        id: "safe-track-3",
+        title: "Neon Sunrise (Techno Beat)",
+        artist: "Cyber Synth Group",
+        difficulty: "上級",
+        genre: "TikTok",
+        bpm: 130,
+        audioUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+        alternativeSongs: {
+          artistAltId: "safe-track-2",
+          genreAltId: "safe-track-1"
+        },
+        quizzes: [
+          {
+            startTime: 6,
+            endTime: 11.2,
+            lyricsPre: "No matter how hard we try to get",
+            answer: "away",
+            lyricsPost: "from the past, it calls us back.",
+            translation: "どれだけ過去から「逃げ去ろう(away)」としても、過去は僕たちを呼び戻す。",
+            grammarNote: "【no matter how + 形容詞/副詞】「どんなに〜だとしても」という譲歩を表す重要構文（= however hard）。大学受験でも英作文や長文読解で高頻度で狙われる必須項目です。",
+            isChorus: false
+          },
+          {
+            startTime: 15,
+            endTime: 19.5,
+            lyricsPre: "We are chasing shadows until the",
+            answer: "morning",
+            lyricsPost: "comes to light.",
+            translation: "「朝(morning)」が光をもたらすまで、僕らは影を追いかけ続ける。",
+            grammarNote: "【時や条件を表す副詞節】until（〜するまで）という時間条件の接続詞の後ろでは、未来の内容（これからの朝）であっても現在形（comes）を使用するという鉄板の文法ルールです。",
+            isChorus: true
+          }
+        ]
+      }
+    ];
+
+    /* */
+    // ================= STATE MANAGEMENT =================
+    let userState = {
+      level: "未設定",
+      diagnosticDone: false,
+      scoreHistory: []
+    };
+
+    let activeGame = {
+      song: null,
+      mode: 'full', // 'full' or 'chorus'
+      quizzes: [],
+      currentIndex: 0,
+      totalScore: 0,
+      currentQuizScore: 100, // starting baseline, reduced by hints
+      hintsUsedThisStage: 0,
+      results: [] // detailed record for stage cleared review
+    };
+
+    let audioTimer = null;
+    let visualizerInterval = null;
+    let activeLevelFilter = 'all';
+    let activeGenreFilter = 'all';
+
+    const audioEngine = document.getElementById('master-audio-engine');
+
+    // ================= APP CORE ENGINE =================
+    // Load state from localstorage on start
+    function initApp() {
+      const saved = localStorage.getItem('lyric_lingo_safe_save');
+      if (saved) {
+        try {
+          userState = JSON.parse(saved);
+        } catch (e) {
+          console.error("Local data corrupted, resetting");
+        }
+      }
+      
+      updateHeaderUI();
+      if (userState.level === "未設定") {
+        showScreen('screen-setup');
+      } else {
+        goHome();
+      }
+    }
+
+    function saveAppState() {
+      localStorage.setItem('lyric_lingo_safe_save', JSON.stringify(userState));
+      updateHeaderUI();
+    }
+
+    function updateHeaderUI() {
+      const badge = document.getElementById('user-level-badge');
+      const container = document.getElementById('header-user-status');
+      
+      if (userState.level !== "未設定") {
+        container.classList.remove('hidden');
+        badge.innerText = userState.level;
+        
+        // Dynamic badge color
+        if (userState.level === "初級") {
+          badge.className = "inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30";
+        } else if (userState.level === "中級") {
+          badge.className = "inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-500/30";
+        } else {
+          badge.className = "inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30";
+        }
+      } else {
+        container.classList.add('hidden');
+      }
+    }
+
+    /* */
+    function showScreen(screenId) {
+      const screens = ['screen-setup', 'screen-diagnostic', 'screen-home', 'screen-mode-select', 'screen-play', 'screen-result', 'screen-profile'];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === screenId) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+      // Safety stop active audios & intervals
+      audioEngine.pause();
+      clearInterval(audioTimer);
+      stopVisualizer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectInitialLevel(lvl) {
+      userState.level = lvl;
+      saveAppState();
+      
+      // show diagnostic card
+      const testCard = document.getElementById('diagnostic-test-card');
+      testCard.classList.remove('hidden');
+      testCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function skipDiagnostic() {
+      userState.diagnosticDone = true;
+      saveAppState();
+      goHome();
+    }
+
+    /* */
+    // ================= DIAGNOSTIC TEST LOGIC =================
+    function startDiagnosticTest() {
+      showScreen('screen-diagnostic');
+      document.getElementById('diagnostic-input').value = "";
+      document.getElementById('diagnostic-hint-box').classList.add('hidden');
+      
+      // Load first song as diagnostic
+      audioEngine.src = SONGS_DB[0].audioUrl;
+      audioEngine.load();
+    }
+
+    function playDiagnosticAudio() {
+      const btn = document.getElementById('btn-play-diag');
+      const statusText = document.getElementById('audio-status-text');
+      
+      btn.disabled = true;
+      btn.innerText = "🔊 再生中...";
+      statusText.innerText = "Playing... 集中して聴いてね！";
+      startVisualizer('diag-bar');
+
+      const startPlay = () => {
+        try {
+          audioEngine.currentTime = 12; // Start from 12s
+          audioEngine.play().then(() => {
+            clearInterval(audioTimer);
+            audioTimer = setInterval(() => {
+              if (audioEngine.currentTime >= 16.3) {
+                audioEngine.pause();
+                clearInterval(audioTimer);
+                stopVisualizer();
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> 音声を再生する（約4秒）`;
+                statusText.innerText = "Stopped. 空欄を埋めてみよう！";
+                lucide.createIcons();
+              }
+            }, 50);
+          }).catch(err => {
+            console.error("Audio block:", err);
+            resetDiagButton(btn, statusText);
+          });
+        } catch(e) {
+          console.error("Time seek error:", e);
+          resetDiagButton(btn, statusText);
+        }
+      };
+
+      if (audioEngine.readyState >= 1) {
+        startPlay();
+      } else {
+        audioEngine.addEventListener('loadedmetadata', startPlay, { once: true });
+        audioEngine.load();
+      }
+    }
+
+    function resetDiagButton(btn, statusText) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> 音声を再生する（約4秒）`;
+      statusText.innerText = "Ready (もう一度お試しください)";
+      lucide.createIcons();
+      stopVisualizer();
+    }
+
+    function revealDiagnosticHint() {
+      document.getElementById('diagnostic-hint-box').classList.toggle('hidden');
+    }
+
+    function submitDiagnosticAnswer() {
+      const ans = document.getElementById('diagnostic-input').value.trim().toLowerCase();
+      // correct answer: "shine"
+      if (ans === "shine") {
+        playSFX('success');
+        // Auto boost level based on good listening
+        if (userState.level === "初級") {
+          userState.level = "中級";
+        } else if (userState.level === "中級") {
+          userState.level = "上級";
+        }
+        alert(`素晴らしい！大正解です。「shine」が完全に聞き取れましたね。1つレベルアップした「${userState.level}」から始めましょう！`);
+      } else {
+        playSFX('fail');
+        alert(`お疲れ様でした！ 正解は 「shine」 でした。選択した 「${userState.level}」 のレベル設定で楽しく始めましょう！`);
+      }
+
+      userState.diagnosticDone = true;
+      saveAppState();
+      goHome();
+    }
+
+    /* */
+    // ================= DIRECTORY & FILTERS =================
+    function filterByLevel(lvl) {
+      activeLevelFilter = lvl;
+      
+      // Update Level button styles
+      const btns = document.querySelectorAll('.level-tab-btn');
+      btns.forEach(btn => {
+        if (btn.innerText.includes(lvl === 'all' ? '全レベル' : lvl)) {
+          btn.className = "level-tab-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold transition border border-slate-700";
+        } else {
+          btn.className = "level-tab-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold transition border border-slate-800";
+        }
+      });
+      applyAllFilters();
+    }
+
+    function filterByGenre(genre) {
+      activeGenreFilter = genre;
+
+      // Update Genre button styles
+      const btns = document.querySelectorAll('.genre-tag-btn');
+      btns.forEach(btn => {
+        const text = btn.innerText;
+        const matches = (genre === 'all' && text.includes('すべて')) ||
+                        (genre === 'Pop' && text.includes('ポップス')) ||
+                        (genre === 'Disney' && text.includes('ディズニー')) ||
+                        (genre === 'TikTok' && text.includes('TikTok'));
+        if (matches) {
+          btn.className = "genre-tag-btn px-4 py-2 rounded-full bg-slate-850 border border-purple-500 text-xs font-medium transition text-purple-400 shadow-md shadow-purple-500/10";
+        } else {
+          btn.className = "genre-tag-btn px-4 py-2 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium hover:border-purple-500 transition text-slate-300";
+        }
+      });
+      applyAllFilters();
+    }
+
+    function applyAllFilters() {
+      let songs = SONGS_DB;
+      if (activeLevelFilter !== 'all') {
+        songs = songs.filter(s => s.difficulty === activeLevelFilter);
+      }
+      if (activeGenreFilter !== 'all') {
+        songs = songs.filter(s => s.genre === activeGenreFilter);
+      }
+      renderSongs(songs);
+    }
+
+    /* */
+    function renderSongs(songs) {
+      const container = document.getElementById('songs-list');
+      container.innerHTML = "";
+
+      if (songs.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-2 py-10 text-center text-slate-500 bg-slate-900/20 rounded-2xl border border-slate-800">
+            <i data-lucide="info" class="w-8 h-8 mx-auto text-slate-600 mb-2"></i>
+            <p class="text-xs">お探しの条件に合う曲がありません。</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      songs.forEach(song => {
+        let diffColor = "bg-purple-500/10 text-purple-300 border-purple-500/20";
+        if (song.difficulty === "中級") diffColor = "bg-pink-500/10 text-pink-300 border-pink-500/20";
+        if (song.difficulty === "上級") diffColor = "bg-blue-500/10 text-blue-300 border-blue-500/20";
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-900/60 hover:bg-slate-900 border border-slate-800 hover:border-purple-500/40 rounded-2xl p-5 cursor-pointer flex justify-between items-center transition duration-200";
+        card.onclick = () => selectSongAndEvaluateDifficulty(song.id);
+        card.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="flex gap-2">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${diffColor}">${song.difficulty}</span>
+              <span class="text-[10px] text-slate-500 tracking-wider uppercase font-semibold">${song.genre}</span>
+            </div>
+            <h5 class="font-bold text-white text-base">${song.title}</h5>
+            <p class="text-xs text-slate-400">${song.artist}</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-slate-800 hover:bg-purple-600/20 flex items-center justify-center transition">
+            <i data-lucide="play" class="w-4 h-4 text-purple-400"></i>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function goHome() {
+      applyAllFilters();
+      showScreen('screen-home');
+    }
+
+    /* */
+    // ================= SMART PLAN X LOGIC =================
+    function selectSongAndEvaluateDifficulty(songId) {
+      const song = SONGS_DB.find(s => s.id === songId);
+      if (!song) return;
+
+      const priority = { "初級": 1, "中級": 2, "上級": 3 };
+      const userPriority = priority[userState.level] || 1;
+      const songPriority = priority[song.difficulty];
+
+      // If user level is strictly lower than song difficulty, trigger Plan X
+      if (userPriority < songPriority) {
+        triggerPlanX(song);
+      } else {
+        goToModeSelect(song);
+      }
+    }
+
+    function triggerPlanX(song) {
+      const modal = document.getElementById('modal-plan-x');
+      const altArtist = SONGS_DB.find(s => s.id === song.alternativeSongs.artistAltId) || SONGS_DB[0];
+      const altGenre = SONGS_DB.find(s => s.id === song.alternativeSongs.genreAltId) || SONGS_DB[1];
+
+      document.getElementById('alt-artist-title').innerText = altArtist.title;
+      document.getElementById('alt-artist-name').innerText = altArtist.artist;
+      document.getElementById('alt-artist-option').dataset.songid = altArtist.id;
+
+      document.getElementById('alt-genre-title').innerText = altGenre.title;
+      document.getElementById('alt-genre-name').innerText = altGenre.artist;
+      document.getElementById('alt-genre-option').dataset.songid = altGenre.id;
+
+      const forcePlayBtn = document.getElementById('btn-force-play');
+      forcePlayBtn.onclick = () => {
+        closePlanXModal();
+        goToModeSelect(song);
+      };
+
+      modal.classList.remove('hidden');
+    }
+
+    function acceptPlanX(type) {
+      const id = type === 'artist' 
+        ? document.getElementById('alt-artist-option').dataset.songid
+        : document.getElementById('alt-genre-option').dataset.songid;
+      
+      const song = SONGS_DB.find(s => s.id === id);
+      closePlanXModal();
+      if (song) {
+        goToModeSelect(song);
+      }
+    }
+
+    function closePlanXModal() {
+      document.getElementById('modal-plan-x').classList.add('hidden');
+    }
+
+    function goToModeSelect(song) {
+      activeGame.song = song;
+      document.getElementById('mode-select-title').innerText = song.title;
+      document.getElementById('mode-select-artist').innerText = song.artist;
+      showScreen('screen-mode-select');
+    }
+
+    /* */
+    // ================= GAME ENGINE LOOP =================
+    function startGame(mode) {
+      activeGame.mode = mode;
+      activeGame.currentIndex = 0;
+      activeGame.totalScore = 0;
+      activeGame.hintsUsedThisStage = 0;
+      activeGame.results = [];
+
+      // Filter quizzes if "chorus only" mode selected
+      if (mode === 'chorus') {
+        activeGame.quizzes = activeGame.song.quizzes.filter(q => q.isChorus);
+        if (activeGame.quizzes.length === 0) {
+          activeGame.quizzes = activeGame.song.quizzes; // fallback if no chorus flagged
+        }
+      } else {
+        activeGame.quizzes = activeGame.song.quizzes;
+      }
+
+      // Initialize master audio engine URL
+      audioEngine.src = activeGame.song.audioUrl;
+      audioEngine.load();
+
+      showScreen('screen-play');
+      setupQuizSegment();
+    }
+
+    function setupQuizSegment() {
+      const quiz = activeGame.quizzes[activeGame.currentIndex];
+      activeGame.currentQuizScore = 100; // Reset score baseline
+
+      document.getElementById('play-song-title').innerText = activeGame.song.title;
+      document.getElementById('play-song-artist').innerText = activeGame.song.artist;
+      document.getElementById('quiz-progress').innerText = `${activeGame.currentIndex + 1} / ${activeGame.quizzes.length} フレーズ`;
+      document.getElementById('score-counter').innerText = `獲得スコア: ${activeGame.totalScore}点`;
+
+      document.getElementById('lyrics-pre').innerText = quiz.lyricsPre;
+      document.getElementById('lyrics-post').innerText = quiz.lyricsPost;
+
+      const input = document.getElementById('typing-input');
+      input.value = "";
+      input.disabled = false;
+      input.className = "px-2.5 py-0.5 w-28 bg-purple-950/40 border-2 border-purple-500/50 rounded-lg text-purple-200 text-center font-bold text-sm focus:outline-none focus:border-purple-400 transition placeholder:text-slate-600";
+
+      // Reset Hint GUI
+      resetHintsUI();
+
+      // Trigger automatic voice play segment
+      playCurrentSegment();
+    }
+
+    /* */
+    function playCurrentSegment() {
+      const quiz = activeGame.quizzes[activeGame.currentIndex];
+      const btn = document.getElementById('btn-replay-segment');
+      
+      btn.disabled = true;
+      btn.innerText = "🔊 フレーズを再生中...";
+      startVisualizer('play-bar');
+
+      const action = () => {
+        try {
+          audioEngine.currentTime = quiz.startTime;
+          audioEngine.play().then(() => {
+            clearInterval(audioTimer);
+            audioTimer = setInterval(() => {
+              if (audioEngine.currentTime >= quiz.endTime) {
+                audioEngine.pause();
+                clearInterval(audioTimer);
+                stopVisualizer();
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> フレーズをもう一度聴く`;
+                lucide.createIcons();
+              }
+            }, 50);
+          }).catch(err => {
+            console.error("Playback failed:", err);
+            resetPlayButton(btn);
+          });
+        } catch(e) {
+          console.error("Seek error:", e);
+          resetPlayButton(btn);
+        }
+      };
+
+      if (audioEngine.readyState >= 1) {
+        action();
+      } else {
+        audioEngine.addEventListener('loadedmetadata', action, { once: true });
+        audioEngine.load();
+      }
+    }
+
+    function resetPlayButton(btn) {
+      btn.disabled = false;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> フレーズをもう一度聴く`;
+      lucide.createIcons();
+      stopVisualizer();
+    }
+
+    /* */
+    // ================= VISUALIZER SIMULATION =================
+    function startVisualizer(barPrefix) {
+      clearInterval(visualizerInterval);
+      visualizerInterval = setInterval(() => {
+        for (let i = 1; i <= 5; i++) {
+          const el = document.getElementById(`${barPrefix}-${i}`);
+          if (el) {
+            const h = Math.floor(Math.random() * 32) + 12; // random height between 12px and 44px
+            el.style.height = `${h}px`;
+          }
+        }
+      }, 100);
+    }
+
+    function stopVisualizer() {
+      clearInterval(visualizerInterval);
+      // Reset bar heights to resting
+      const restHeights = [16, 24, 32, 20, 14];
+      ['diag-bar', 'play-bar'].forEach(prefix => {
+        for (let i = 1; i <= 5; i++) {
+          const el = document.getElementById(`${prefix}-${i}`);
+          if (el) el.style.height = `${restHeights[i-1]}px`;
+        }
+      });
+    }
+
+    /* */
+    // ================= HINT SYSTEM =================
+    function resetHintsUI() {
+      const letterBtn = document.getElementById('btn-hint-letter');
+      const transBtn = document.getElementById('btn-hint-translation');
+      const speedBtn = document.getElementById('btn-hint-speed');
+
+      letterBtn.disabled = false;
+      letterBtn.className = "p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1";
+      
+      transBtn.disabled = false;
+      transBtn.className = "p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1";
+      
+      speedBtn.disabled = false;
+      speedBtn.className = "p-2.5 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded-xl text-center transition flex flex-col items-center gap-1";
+
+      document.getElementById('expanded-hint-drawer').classList.add('hidden');
+      document.getElementById('speed-badge').innerText = "1.0x倍速";
+      audioEngine.playbackRate = 1.0;
+    }
+
+    function useHint(type) {
+      const quiz = activeGame.quizzes[activeGame.currentIndex];
+      const drawer = document.getElementById('expanded-hint-drawer');
+
+      if (type === 'letter') {
+        const firstLetter = quiz.answer.charAt(0);
+        const underscoreMask = "_".repeat(quiz.answer.length - 1);
+        drawer.innerHTML = `<p class="font-semibold text-purple-400">頭文字ヒント：<span class="tracking-widest bg-slate-900 px-2 py-1 rounded font-bold">${firstLetter} ${underscoreMask}</span> (${quiz.answer.length}文字)</p>`;
+        drawer.classList.remove('hidden');
+        
+        activeGame.currentQuizScore = Math.max(20, activeGame.currentQuizScore - 5);
+        activeGame.hintsUsedThisStage++;
+
+        const btn = document.getElementById('btn-hint-letter');
+        btn.disabled = true;
+        btn.className = "p-2.5 bg-slate-900 border border-slate-850 rounded-xl text-center opacity-40 cursor-not-allowed flex flex-col items-center gap-1";
+
+      } else if (type === 'translation') {
+        drawer.innerHTML = `<p class="font-semibold text-pink-400">日本語訳ヒント：<span class="text-slate-200 block mt-1">${quiz.translation}</span></p>`;
+        drawer.classList.remove('hidden');
+
+        activeGame.currentQuizScore = Math.max(20, activeGame.currentQuizScore - 10);
+        activeGame.hintsUsedThisStage++;
+
+        const btn = document.getElementById('btn-hint-translation');
+        btn.disabled = true;
+        btn.className = "p-2.5 bg-slate-900 border border-slate-850 rounded-xl text-center opacity-40 cursor-not-allowed flex flex-col items-center gap-1";
+
+      } else if (type === 'speed') {
+        document.getElementById('speed-badge').innerText = "0.75x低速";
+        audioEngine.playbackRate = 0.75;
+        playCurrentSegment();
+
+        activeGame.currentQuizScore = Math.max(20, activeGame.currentQuizScore - 5);
+        activeGame.hintsUsedThisStage++;
+
+        const btn = document.getElementById('btn-hint-speed');
+        btn.disabled = true;
+        btn.className = "p-2.5 bg-slate-900 border border-slate-850 rounded-xl text-center opacity-40 cursor-not-allowed flex flex-col items-center gap-1";
+      }
+    }
+
+    function revealTextHint() {
+      const text = activeGame.quizzes[activeGame.currentIndex].translation;
+      const el = document.getElementById('play-hint-text');
+      el.innerText = text;
+      el.classList.toggle('hidden');
+    }
+
+    /* */
+    // ================= EVALUATION & SCORING =================
+    function evaluateAnswer() {
+      const inputEl = document.getElementById('typing-input');
+      const userRaw = inputEl.value.trim();
+      const quiz = activeGame.quizzes[activeGame.currentIndex];
+
+      // Clean casing, spaces, and punctuation to be student-friendly (おまけ採点)
+      function sanitize(str) {
+        return str.toLowerCase()
+                  .replace(/['’'\"-\s]/g, "") // Allow omitting hyphens, spaces, apostrophes
+                  .trim();
+      }
+
+      const cleanUser = sanitize(userRaw);
+      const cleanCorrect = sanitize(quiz.answer);
+
+      let pointsGained = 0;
+      let isCorrect = false;
+
+      if (cleanUser === cleanCorrect) {
+        isCorrect = true;
+        pointsGained = activeGame.currentQuizScore;
+        playSFX('success');
+        inputEl.className = "px-2.5 py-0.5 w-28 bg-green-950/40 border-2 border-green-500 rounded-lg text-green-300 text-center font-bold text-sm focus:outline-none transition";
+      } else {
+        // Evaluate partial point threshold (部分点)
+        if (cleanUser.length > 1 && cleanCorrect.includes(cleanUser)) {
+          isCorrect = false;
+          pointsGained = Math.round(activeGame.currentQuizScore * 0.4); // 40% partial points
+          playSFX('fail');
+          inputEl.className = "px-2.5 py-0.5 w-28 bg-amber-950/40 border-2 border-amber-500 rounded-lg text-amber-300 text-center font-bold text-sm focus:outline-none transition";
+          alert(`おしい！ 正解は「${quiz.answer}」でした。\n部分点として ${pointsGained} 点を付与します。`);
+        } else {
+          isCorrect = false;
+          pointsGained = 0;
+          playSFX('fail');
+          inputEl.className = "px-2.5 py-0.5 w-28 bg-rose-950/40 border-2 border-rose-500 rounded-lg text-rose-300 text-center font-bold text-sm focus:outline-none transition";
+          alert(`残念！ 正解は「${quiz.answer}」でした。`);
+        }
+      }
+
+      activeGame.totalScore += pointsGained;
+      
+      // Save result details
+      activeGame.results.push({
+        quiz: quiz,
+        isCorrect: isCorrect,
+        userAnswer: userRaw,
+        correctAnswer: quiz.answer,
+        scoreGained: pointsGained
+      });
+
+      // Show intermediate evaluation state
+      inputEl.disabled = true;
+      inputEl.value = quiz.answer; // Force display correct spelling
+
+      const submitBtn = document.getElementById('btn-submit-answer');
+      submitBtn.innerText = "次のフレーズへ進む";
+      submitBtn.onclick = function() {
+        submitBtn.innerText = "判定する！";
+        submitBtn.onclick = evaluateAnswer; // Restore function pointer
+        advanceToNextQuiz();
+      };
+    }
+
+    function advanceToNextQuiz() {
+      activeGame.currentIndex++;
+      if (activeGame.currentIndex < activeGame.quizzes.length) {
+        setupQuizSegment();
+      } else {
+        triggerStageClear();
+      }
+    }
+
+    /* */
+    // ================= STAGE CLEARED / WRAP UP =================
+    function triggerStageClear() {
+      showScreen('screen-result');
+
+      document.getElementById('final-score-text').innerText = `${activeGame.totalScore}点`;
+      
+      const corrects = activeGame.results.filter(r => r.isCorrect).length;
+      document.getElementById('result-success-count').innerText = `${corrects} / ${activeGame.quizzes.length}`;
+      document.getElementById('result-hints-count').innerText = `${activeGame.hintsUsedThisStage}回`;
+
+      // Log into score history
+      userState.scoreHistory.push({
+        date: new Date().toLocaleDateString('ja-JP'),
+        title: activeGame.song.title,
+        artist: activeGame.song.artist,
+        score: activeGame.totalScore,
+        mode: activeGame.mode === 'chorus' ? 'サビ' : 'フル'
+      });
+      saveAppState();
+
+      // Render grammar and review list cards
+      const container = document.getElementById('grammar-cards-container');
+      container.innerHTML = "";
+
+      activeGame.results.forEach((res, idx) => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950 p-4 rounded-xl border border-slate-850 space-y-2";
+        
+        const boldLyrics = `${res.quiz.lyricsPre} <span class="text-pink-400 font-extrabold underline">${res.correctAnswer}</span> ${res.quiz.lyricsPost}`;
+        
+        item.innerHTML = `
+          <div class="flex justify-between text-xs text-slate-500">
+            <span>フレーズ ${idx + 1}</span>
+            <span class="font-bold text-green-400">+${res.scoreGained} 点</span>
+          </div>
+          <p class="text-sm font-medium leading-relaxed">${boldLyrics}</p>
+          <div class="pt-2 border-t border-slate-900 text-xs text-slate-400 leading-relaxed space-y-1.5">
+            <p><span class="font-bold text-slate-500">【和訳】</span> ${res.quiz.translation}</p>
+            <p class="text-[11px] text-purple-300 bg-purple-950/20 p-2.5 rounded-lg border border-purple-900/10 leading-relaxed mt-1">
+              ${res.quiz.grammarNote}
+            </p>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      // Replay same setup config
+      document.getElementById('btn-replay-same').onclick = () => startGame(activeGame.mode);
+    }
+
+    /* */
+    // ================= PROFILE PAGE =================
+    function showProfile() {
+      showScreen('screen-profile');
+      document.getElementById('profile-level').innerText = userState.level;
+
+      const container = document.getElementById('score-log-container');
+      container.innerHTML = "";
+
+      if (userState.scoreHistory.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">これまでのレッスン履歴がありません。</p>`;
+        return;
+      }
+
+      // Reverse logs to get newest first, cap at 5
+      const logs = [...userState.scoreHistory].reverse().slice(0, 5);
+      logs.forEach(log => {
+        const row = document.createElement('div');
+        row.className = "flex justify-between items-center p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs";
+        row.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-200">${log.title}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">${log.artist} (${log.mode}モード) - ${log.date}</p>
+          </div>
+          <span class="font-black text-pink-400 text-sm">${log.score}点</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function resetApp() {
+      if (confirm("これまでのレベルやプレイスコア履歴をすべてリセットしますか？")) {
+        userState = {
+          level: "未設定",
+          diagnosticDone: false,
+          scoreHistory: []
+        };
+        saveAppState();
+        showScreen('screen-setup');
+      }
+    }
+
+    // ================= SOUND EFFECTS ENGINE =================
+    function playSFX(type) {
+      const audio = document.getElementById(type === 'success' ? 'audio-success' : 'audio-fail');
+      if (audio) {
+        audio.currentTime = 0;
+        audio.volume = 0.3;
+        audio.play().catch(() => {});
+      }
+    }
+
+    // Run core boots
+    window.onload = function() {
+      initApp();
+    };
+  </script>
+</body>
+</html>
